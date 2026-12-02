@@ -74,7 +74,7 @@ All tables are recomputed from the prediction files and written to `results/tabl
 
 ## Citation
 
-Releases of this repository are archived on Zenodo. If you use the code, please cite the article:
+Releases of this repository are archived on Zenodo: https://doi.org/10.5281/zenodo.24751399 (all versions; the version used for the article is `v2.0-scirep`, https://doi.org/10.5281/zenodo.24751400). If you use the code, please cite the article:
 
 > González-García L, Sicilia M-A, García-Barriocanal E, Nogales A, Ballesteros-Rodríguez A, Mora-Cantallops M. A controlled evaluation of in-context learning with open-weight language models for biomedical relation extraction. Under revision.
 
