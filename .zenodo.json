@@ -1,0 +1,15 @@
+{
+  "title": "relextract-llm: code for \"A controlled evaluation of in-context learning with open-weight language models for biomedical relation extraction\"",
+  "upload_type": "software",
+  "description": "Code of a controlled evaluation of in-context learning (zero-shot and few-shot, no fine-tuning) for relation extraction with locally served open-weight language models, on the official test splits of ChemProt, DDI, GAD, EU-ADR and SemEval 2010 Task 8. It runs the experiment sets and computes the result tables from the prediction files.",
+  "creators": [
+    {"name": "González-García, Lino", "affiliation": "Universidad de Alcalá"},
+    {"name": "Sicilia, Miguel-Angel", "affiliation": "Universidad de Alcalá"},
+    {"name": "García-Barriocanal, Elena", "affiliation": "Universidad de Alcalá"},
+    {"name": "Nogales, Alberto", "affiliation": "Universidad de Alcalá"},
+    {"name": "Ballesteros-Rodríguez, Alberto", "affiliation": "Universidad de Alcalá"},
+    {"name": "Mora-Cantallops, Marçal", "affiliation": "Universidad de Alcalá"}
+  ],
+  "license": "MIT",
+  "keywords": ["relation extraction", "in-context learning", "large language models", "biomedical natural language processing", "structured output"]
+}

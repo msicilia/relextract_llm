@@ -72,9 +72,9 @@ python scripts/selection_holdout.py              # gain of the selected configur
 
 All tables are recomputed from the prediction files and written to `results/tables/`.
 
-## Archived data and citation
+## Citation
 
-The release used for the article and the data it generated (evaluation-sample ids, prompts, and the configuration, predictions and per-example records of every run, with the result tables) are archived on Zenodo: https://doi.org/10.5281/zenodo.XXXXXXX. If you use the code or the data, please cite the article:
+Releases of this repository are archived on Zenodo. If you use the code, please cite the article:
 
 > González-García L, Sicilia M-A, García-Barriocanal E, Nogales A, Ballesteros-Rodríguez A, Mora-Cantallops M. A controlled evaluation of in-context learning with open-weight language models for biomedical relation extraction. Under revision.
 
