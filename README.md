@@ -1,6 +1,6 @@
 # relextract-llm
 
-Controlled evaluation of in-context learning (zero-shot and few-shot, no fine-tuning) for relation extraction with locally served open-weight language models. The models run through [Ollama](https://ollama.com). Structured JSON output is enforced either by constrained decoding, with the schema passed to the server (the call that [Outlines](https://github.com/dottxt-ai/outlines) makes), or by retry-based validation with [Instructor](https://github.com/jxnl/instructor).
+Controlled evaluation of in-context learning (zero-shot and few-shot, no fine-tuning) for relation extraction with locally served open-weight language models, run through [Ollama](https://ollama.com).
 
 ## Repository layout
 
@@ -9,17 +9,19 @@ Controlled evaluation of in-context learning (zero-shot and few-shot, no fine-tu
 - `scripts/`: launching long runs, and the hold-out check of the selected configurations.
 - `tests/`: tests of the protocol (`uv run pytest`).
 
-The code of the version first submitted is the git tag `v1-submitted`. Its retry-based backend never reached the model: `instructor.from_provider()` was called with bare model names (`"mistral"`) where the library requires `"ollama/mistral"`, so every call failed before reaching the server. The current code corrects this and repeats the backend comparison under the protocol below.
-
 ## Datasets
 
-Four biomedical benchmarks and one general-domain benchmark, placed under `data/` (not distributed with the code):
+The five benchmarks are publicly available and are not distributed with this code. Download them from their sources:
 
-- **ChemProt** (BLURB): chemical–protein interactions, CPR:3/4/5/6/9 and CPR:false
-- **DDI** (BLURB): drug–drug interactions, advise/effect/int/mechanism and DDI-false
-- **GAD** (BLURB): gene–disease associations, positive/negative
-- **EU-ADR** (BioBERT release, ten folds): gene–disease associations, positive/negative
-- **SemEval 2010 Task 8**: nine directed relations in both directions, and Other
+| Dataset | Relation | Labels | Train | Test | Source |
+|---|---|---|---:|---:|---|
+| ChemProt | chemical–protein | CPR:3, 4, 5, 6, 9 and CPR:false | 18,035 | 15,745 | [BLURB](https://microsoft.github.io/BLURB/tasks.html) |
+| DDI | drug–drug | advise, effect, int, mechanism and DDI-false | 25,296 | 5,716 | [BLURB](https://microsoft.github.io/BLURB/tasks.html) |
+| GAD | gene–disease | positive, negative | 4,261 | 534 | [BLURB](https://microsoft.github.io/BLURB/tasks.html) |
+| EU-ADR | gene–disease | positive, negative | ten folds | ten folds | [BioBERT](https://github.com/dmis-lab/biobert) |
+| SemEval 2010 Task 8 | general domain | nine directed relations and Other | 8,000 | 2,717 | [Hugging Face](https://huggingface.co/datasets/SemEvalWorkshop/sem_eval_2010_task_8) |
+
+The code reads each split from `data/<dataset>/<split>_<fold>.json` (for example `data/GAD_BLURB/test_0.json`; fold 0 except for EU-ADR), one JSON object per line with the fields `id`, `text`, `text_with_entity_marker`, `text_with_typed_entity_marker` and `relation` (a list with one `{entity_1, entity_2, relation_type}`), and the label set from `data/<dataset>/relation_types.json`. The dataset folder names are `chemprot_BLURB`, `DDI_BLURB`, `GAD_BLURB`, `EU-ADR_BioBERT` and `SemEval2010_task8`.
 
 ## Setup
 
@@ -29,7 +31,7 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/):
 uv sync
 ```
 
-Ollama 0.40.17 serves the models, started with `OLLAMA_CONTEXT_LENGTH=8192` and `OLLAMA_NUM_PARALLEL=4`. The models are `gemma3:latest`, `medgemma:4b`, `mistral:latest`, `qwen2.5:7b`, `gemma4:e4b`, `phi4:latest` and `mixtral:latest`, and `nomic-embed-text` for retrieved demonstrations. The digest of each model is recorded with every run.
+Ollama 0.40.17 serves the models, started with `OLLAMA_CONTEXT_LENGTH=8192` and `OLLAMA_NUM_PARALLEL=4`. Pull the models listed in `MODELS` in `src/relextract_llm/config.py`, and `nomic-embed-text` for retrieved demonstrations.
 
 ## Protocol
 
@@ -49,7 +51,13 @@ scripts/run_detached.sh --set backend --workers 4        # long runs, detached; 
 
 The sets are `backend`, `backend_cot`, `backend_cot_nocap`, `ablation`, `demos`, `templates`, `mitigation`, `confidence`, `seeds`, `fulltest` and `mixtral` (586 configurations in all). A finished configuration is skipped and an interrupted one resumes.
 
-Outputs under `results/`: `<set>/predictions/<slug>.jsonl` (one record per example with the prediction, attempts, tokens and time), `<set>/examples/<slug>.txt` (the first prompts and answers), `<set>/configs/<slug>.json` (configuration, environment and summary) and `results.csv` (one row per configuration).
+Each configuration writes three files under `results/<set>/`, named after its settings (for example `backend__GAD_BLURB__gemma3__constrained__t0.0__few_shot_exhaustive-k1__standard__nocot__noprior__noconf__n500__s0__d0`: set, dataset, model, backend, temperature, demonstrations, inference mode, chain of thought, prior, confidence, sample size, sample seed and demonstration seed):
+
+- `predictions/<name>.jsonl`: one record per example with the prediction, attempts, tokens and time;
+- `examples/<name>.txt`: the first prompts and answers;
+- `configs/<name>.json`: the configuration, the environment and the summary scores.
+
+`results/results.csv` has one row per configuration.
 
 ## Result tables
 
